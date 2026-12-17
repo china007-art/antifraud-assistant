@@ -14,8 +14,14 @@
       --accent: #1d4ed8;
       --accent-hover: #1e40af;
       --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
       --safe: #16a34a;
+      --safe-bg: #f0fdf4;
+      --safe-border: #bbf7d0;
       --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
     }
 
     * { box-sizing: border-box; }
@@ -102,8 +108,24 @@
       background: var(--warn);
     }
 
+    .status-pill.ready {
+      color: var(--safe);
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+    }
+
     .status-pill.ready .dot {
       background: var(--safe);
+    }
+
+    .status-pill.error {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .status-pill.error .dot {
+      background: var(--danger);
     }
 
     .hint-box {
@@ -183,8 +205,13 @@
       color: #fff;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-ghost {
@@ -205,6 +232,30 @@
       background: #f8fafc;
       font-size: 14px;
       line-height: 1.5;
+    }
+
+    #result.is-fraud {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    #result.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    #result.is-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: #14532d;
+    }
+
+    .result-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
     }
 
     .examples-title {
@@ -268,7 +319,7 @@
 
       <div id="model-status" class="status-pill">
         <span class="dot"></span>
-        <span>Загрузка модели...</span>
+        <span id="model-status-text">Загрузка модели...</span>
       </div>
     </div>
 
@@ -283,7 +334,7 @@
     </div>
 
     <div class="actions">
-      <button id="check-btn" class="btn-primary" type="button">Проверить</button>
+      <button id="check-btn" class="btn-primary" type="button" disabled>Проверить</button>
       <button id="clear-btn" class="btn-ghost" type="button">Очистить</button>
     </div>
 
@@ -302,31 +353,46 @@
     </div>
   </main>
 
-  <script src="antifraud.js"></script>
+  <script src="./antifraud.js"></script>
   <script>
     const textarea = document.getElementById('message-input');
     const counter = document.getElementById('char-count');
+    const checkBtn = document.getElementById('check-btn');
     const clearBtn = document.getElementById('clear-btn');
     const resultBox = document.getElementById('result');
+    const statusPill = document.getElementById('model-status');
+    const statusText = document.getElementById('model-status-text');
 
-    textarea.addEventListener('input', () => {
+    let modelData = null;
+
+    function updateCounter() {
       counter.textContent = `${textarea.value.length} символов`;
-    });
+    }
 
-    clearBtn.addEventListener('click', () => {
-      textarea.value = '';
-      counter.textContent = '0 символов';
+    function resetResult() {
+      resultBox.className = '';
       resultBox.textContent = 'Ожидание текста для проверки.';
-      textarea.focus();
-    });
+    }
 
-    document.querySelectorAll('.example-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        textarea.value = card.dataset.sample || '';
-        counter.textContent = `${textarea.value.length} символов`;
-        textarea.focus();
-      });
-    });
-  </script>
-</body>
-</html>
+    function runCheck() {
+      const text = textarea.value.trim();
+      if (!modelData || typeof fraudProbability !== 'function') {
+        resultBox.className = 'is-warn';
+        resultBox.innerHTML = '<div class="result-title">Модель ещё загружается</div><div>Подождите секунду и нажмите «Проверить» снова.</div>';
+        return;
+      }
+      if (!text) {
+        resultBox.className = 'is-warn';
+        resultBox.innerHTML = '<div class="result-title">Пустое сообщение</div><div>Введите или выберите пример текста для проверки.</div>';
+        return;
+      }
+
+      const prob = fraudProbability(modelData, text);
+      const percent = (prob * 100).toFixed(1);
+
+      if (prob >= 0.7) {
+        resultBox.className = 'is-fraud';
+        resultBox.innerHTML = `<div class="result-title">Высокий риск мошенничества (${percent}%)</div><div>Сообщение похоже на фишинг, срочный перевод или выманивание данных. Не переходите по подозрительным ссылкам и не сообщайте коды.</div>`;
+      } else if (prob >= 0.4) {
+        resultBox.className = 'is-warn';
+        resultBox.innerHTML = `<div class="result-title">Средний / сомнительный риск (${percent}%)</div><div>Есть отдельные подозрительные признаки — перепроверьте отправителя через
