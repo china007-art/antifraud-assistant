@@ -1,115 +1,332 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>АнтиФрод-ассистент</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#14213D;--paper:#F7F6F2;--soft:#4A5568;--line:#E2DED3;--red:#C8352C}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Inter,Arial,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
-h1{font:800 clamp(30px,6vw,42px)/1.1 Rubik,Arial,sans-serif;margin:0 0 8px}
-.intro{color:var(--soft);margin:0 0 6px}
-.how{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:16px 0}
-label{display:block;font-weight:600;margin:0 0 6px}
-textarea{width:100%;min-height:140px;font:18px/1.5 Inter,Arial,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
-textarea:focus{outline:3px solid #c8352c55;border-color:var(--red)}
-.btns{display:flex;gap:12px;margin:14px 0 18px}
-button{font:700 18px Rubik,Arial,sans-serif;min-height:52px;border-radius:12px;border:0;cursor:pointer;padding:10px 18px}
-.check{flex:2;background:var(--red);color:#fff}
-.clear{flex:1;background:#E6E3DA;color:var(--ink)}
-.box{border-radius:14px;padding:18px 20px;font-size:18px}
-.box .title{font:800 24px/1.25 Rubik,Arial,sans-serif;margin-bottom:8px}
-.box .sub{font-weight:700;margin-top:8px}
-.box ul{margin:4px 0 4px 22px;padding:0}
-.red{background:#FBE3E0;color:#7A1A14;border:2px solid var(--red)}
-.yellow{background:#FFF1CC;color:#5C4000;border:2px solid #B57A00}
-.green{background:#DDF1E6;color:#0F4A30;border:2px solid #1E7A4C}
-.grey{background:#EEECE6;color:var(--soft)}
-.ex{margin-top:26px}.ex h2{font:700 18px Rubik,Arial,sans-serif;margin:0 0 8px}
-.ex button{display:block;width:100%;text-align:left;font:400 16px/1.4 Inter,Arial,sans-serif;background:#fff;border:1px solid var(--line);color:var(--ink);min-height:44px;margin-bottom:8px;padding:10px 14px}
-.ex button:hover{border-color:var(--red)}
-footer{margin-top:26px;color:var(--soft);font-size:14px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АнтиФрод-ассистент</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --danger: #dc2626;
+      --safe: #16a34a;
+      --warn: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top center, rgba(29, 78, 216, 0.08), transparent 55%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .shield-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .status-pill.ready .dot {
+      background: var(--safe);
+    }
+
+    .hint-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .hint-box strong {
+      color: var(--text);
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .textarea-wrap {
+      position: relative;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 16px;
+      padding-bottom: 32px;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      resize: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+
+    .char-counter {
+      position: absolute;
+      right: 14px;
+      bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: #f8fafc;
+    }
+
+    #result {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .examples-title {
+      margin: 24px 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .examples-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .example-card {
+      text-align: left;
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .example-card:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .example-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .header { flex-direction: column; }
+      .app-card { padding: 20px; border-radius: 18px; }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>🛡️ АнтиФрод-ассистент</h1>
-  <p class="intro">ИИ-помощник, который проверяет SMS и сообщения из мессенджеров на мошенничество.</p>
-  <div class="how"><b>Как пользоваться:</b> скопируйте подозрительное сообщение, вставьте его в поле и нажмите «Проверить».</div>
-  <label for="msg">Текст сообщения</label>
-  <textarea id="msg" placeholder="Вставьте сюда подозрительное сообщение…"></textarea>
-  <div class="btns">
-    <button class="check" id="check" type="button">Проверить</button>
-    <button class="clear" id="clear" type="button">Очистить</button>
-  </div>
-  <div id="out" aria-live="polite"></div>
-  <div class="ex">
-    <h2>Примеры для проверки (нажмите, чтобы вставить)</h2>
-    <div id="examples"></div>
-  </div>
-  <footer>Модель: TF-IDF + логистическая регрессия (scikit-learn), обучена на 840 примерах. Проверка идёт прямо в вашем браузере: сообщения никуда не отправляются и не сохраняются. Результат — подсказка, а не гарантия.<br>Команда «Интеллектуальный вектор», группа АЖиОЗ 25-26.</footer>
-</div>
-<script src="antifraud.js"></script>
-<script>
-{
-  const B = '(?<![\\p{L}])', E = '(?![\\p{L}])';
-  const SIGNS = [
-    ['Искусственная срочность', 'срочн|немедленн|в течение \\d+ час|через \\d+ час|сегодня же|прямо сейчас'],
-    ['Просьба назвать код, пароль или CVV', 'код из sms|код из смс|продиктуй|назов|сообщите код|cvv|пароль|пин-?код'],
-    ['Подозрительная ссылка', 'https?://|www\\.|\\.(ru|top|site|online|click|info|net|com)(?![a-z])|bit\\.ly|ссылк'],
-    ['Угроза блокировки или штрафа', 'заблокир|блокир|отключ|арест|задолженн|удал[её]н|недействител'],
-    ['Просьба перевести деньги', 'перевед|переведи|скинь|скиньте|оплатите|оплати|предоплат|взнос|комисси|безопасный сч'],
-    ['Обещание выигрыша или лёгкого дохода', 'выиграл|выигрыш|приз|победител|гарантир|доход|заработ|выплат|кешб[эе]к'],
-    ['Представляются банком или госорганом', 'служб[аы] безопасности|сотрудник|следовател|полици|кнб|налогов|egov|цон|банк'],
-    ['Просьба о секретности', 'никому не говори|не говори|родителям не'],
-    ['Родственник или знакомый в беде', B+'мам|'+B+'пап'+E+'|'+B+'сын|сестр|'+B+'брат|авари|задержан'+E+'|с чужого номера|с нового номера'],
-    ['Просьба ввести данные карты', 'данные карты|номер карты|срок действия|фото карты|введите номер'],
-  ].map(([n, r]) => [n, new RegExp(r, 'u')]);
-  const SAFE = /никому не сообщайте|не сообщайте этот код|если вы не запрашивали/u;
-  const ADVICE = {
-    red: 'Не переходите по ссылкам, никому не называйте коды и пароли, не переводите деньги. Позвоните в банк или родственнику по номеру, который знаете сами, и заблокируйте отправителя.',
-    yellow: 'Будьте осторожны: не спешите и ничего не переводите. Проверьте информацию через официальное приложение банка или позвоните человеку напрямую.',
-    green: 'Явных признаков мошенничества нет. Но если вас всё же просят назвать код или перевести деньги — остановитесь и перепроверьте.'
-  };
-  const EXAMPLES = [
-    'Уважаемый клиент Kaspi! Ваша карта заблокирована. Срочно перейдите по ссылке kaspi-bonus.top или сообщите код из SMS.',
-    'Мам, у меня сломался телефон, пишу с чужого номера. Срочно скинь 50 000 на эту карту, никому не говори.',
-    'Ваша посылка задержана на складе Казпочты. Оплатите доставку 990 тг по ссылке kazpost-delivery.info',
-    'Код 4821 для входа в Halyk Homebank. Никому не сообщайте этот код.',
-    'Привет! Завтра пара переносится в 301 аудиторию, не опаздывай.'
-  ];
-  const $ = id => document.getElementById(id);
-  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let model = null;
-  fetch('model.json').then(r => r.json()).then(m => { model = m; }).catch(() => {
-    $('out').innerHTML = "<div class='box grey'>Не удалось загрузить модель. Обновите страницу.</div>";
-  });
-  const analyze = () => {
-    const text = $('msg').value.trim();
-    if (text.length < 5) { $('out').innerHTML = "<div class='box grey'>Вставьте текст сообщения, чтобы проверить его.</div>"; return; }
-    if (!model) { $('out').innerHTML = "<div class='box grey'>Модель ещё загружается, нажмите через секунду.</div>"; return; }
-    const p = fraudProbability(model, text), low = text.toLowerCase();
-    let found = SIGNS.filter(([, r]) => r.test(low)).map(([n]) => n);
-    if (SAFE.test(low) && !found.includes('Подозрительная ссылка'))
-      found = found.filter(f => f !== 'Просьба назвать код, пароль или CVV' && f !== 'Представляются банком или госорганом');
-    const pct = Math.round(p * 100);
-    const [lvl, title] = p >= 0.7 ? ['red', `🔴 Высокий риск мошенничества — ${pct}%`]
-                       : p >= 0.35 ? ['yellow', `🟡 Подозрительное сообщение — ${pct}%`]
-                       : ['green', `🟢 Низкий риск — ${pct}%`];
-    const signs = found.length ? found.map(s => `<li>${esc(s)}</li>`).join('') : (lvl === 'green' ? '<li>Явных признаков не найдено</li>' : '<li>Конкретных признаков из списка нет, но по формулировкам текст похож на мошеннические сообщения</li>');
-    $('out').innerHTML = `<div class='box ${lvl}'><div class='title'>${title}</div>
-      <div class='sub'>${lvl === 'green' ? 'Что заметил ИИ:' : 'Обнаружены признаки:'}</div><ul>${signs}</ul>
-      <div class='sub'>Что делать:</div><p style="margin:4px 0 0">${ADVICE[lvl]}</p></div>`;
-  };
-  $('examples').innerHTML = EXAMPLES.map((e, i) => `<button type="button" data-i="${i}">${esc(e)}</button>`).join('');
-  $('examples').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('msg').value = EXAMPLES[b.dataset.i]; $('out').innerHTML = ''; $('msg').focus(); });
-  $('check').addEventListener('click', analyze);
-  $('clear').addEventListener('click', () => { $('msg').value = ''; $('out').innerHTML = ''; $('msg').focus(); });
-}
-</script>
+  <main class="app-card">
+    <div class="header">
+      <div class="brand">
+        <div class="shield-box" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </div>
+        <div>
+          <h1>АнтиФрод-ассистент</h1>
+          <p class="subtitle">Проверка SMS и сообщений из мессенджеров на признаки мошенничества.</p>
+        </div>
+      </div>
+
+      <div id="model-status" class="status-pill">
+        <span class="dot"></span>
+        <span>Загрузка модели...</span>
+      </div>
+    </div>
+
+    <div class="hint-box">
+      <strong>Как пользоваться:</strong> вставьте подозрительное сообщение в поле ниже или выберите готовый пример и нажмите «Проверить».
+    </div>
+
+    <label for="message-input">Текст сообщения</label>
+    <div class="textarea-wrap">
+      <textarea id="message-input" placeholder="Например: Срочно перейдите по ссылке и подтвердите код из SMS..."></textarea>
+      <span id="char-count" class="char-counter">0 символов</span>
+    </div>
+
+    <div class="actions">
+      <button id="check-btn" class="btn-primary" type="button">Проверить</button>
+      <button id="clear-btn" class="btn-ghost" type="button">Очистить</button>
+    </div>
+
+    <div id="result">Ожидание текста для проверки.</div>
+
+    <div class="examples-title">Примеры для проверки (нажмите, чтобы подставить)</div>
+    <div class="examples-grid">
+      <button class="example-card" type="button" data-sample="Уважаемый клиент Kaspi! Ваша карта заблокирована. Срочно перейдите по ссылке kaspi-bonus.top или сообщите код из SMS.">
+        <span class="example-tag">Банк / Фишинг</span>
+        <div>Уважаемый клиент Kaspi! Ваша карта заблокирована. Срочно перейдите по ссылке kaspi-bonus.top или сообщите код из SMS.</div>
+      </button>
+      <button class="example-card" type="button" data-sample="Мам, у меня сломался телефон, пишу с чужого номера. Срочно скинь 50 000 на эту карту, никому не говори.">
+        <span class="example-tag">Срочный перевод</span>
+        <div>Мам, у меня сломался телефон, пишу с чужого номера. Срочно скинь 50 000 на эту карту, никому не говори.</div>
+      </button>
+    </div>
+  </main>
+
+  <script src="antifraud.js"></script>
+  <script>
+    const textarea = document.getElementById('message-input');
+    const counter = document.getElementById('char-count');
+    const clearBtn = document.getElementById('clear-btn');
+    const resultBox = document.getElementById('result');
+
+    textarea.addEventListener('input', () => {
+      counter.textContent = `${textarea.value.length} символов`;
+    });
+
+    clearBtn.addEventListener('click', () => {
+      textarea.value = '';
+      counter.textContent = '0 символов';
+      resultBox.textContent = 'Ожидание текста для проверки.';
+      textarea.focus();
+    });
+
+    document.querySelectorAll('.example-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        textarea.value = card.dataset.sample || '';
+        counter.textContent = `${textarea.value.length} символов`;
+        textarea.focus();
+      });
+    });
+  </script>
 </body>
 </html>
