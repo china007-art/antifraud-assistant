@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>АнтиФрод-ассистент</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213D;--paper:#F7F6F2;--soft:#4A5568;--line:#E2DED3;--red:#C8352C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Inter,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+h1{font:800 clamp(30px,6vw,42px)/1.1 Rubik,Arial,sans-serif;margin:0 0 8px}
+.intro{color:var(--soft);margin:0 0 6px}
+.how{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:16px 0}
+label{display:block;font-weight:600;margin:0 0 6px}
+textarea{width:100%;min-height:140px;font:18px/1.5 Inter,Arial,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+textarea:focus{outline:3px solid #c8352c55;border-color:var(--red)}
+.btns{display:flex;gap:12px;margin:14px 0 18px}
+button{font:700 18px Rubik,Arial,sans-serif;min-height:52px;border-radius:12px;border:0;cursor:pointer;padding:10px 18px}
+.check{flex:2;background:var(--red);color:#fff}
+.clear{flex:1;background:#E6E3DA;color:var(--ink)}
+.box{border-radius:14px;padding:18px 20px;font-size:18px}
+.box .title{font:800 24px/1.25 Rubik,Arial,sans-serif;margin-bottom:8px}
+.box .sub{font-weight:700;margin-top:8px}
+.box ul{margin:4px 0 4px 22px;padding:0}
+.red{background:#FBE3E0;color:#7A1A14;border:2px solid var(--red)}
+.yellow{background:#FFF1CC;color:#5C4000;border:2px solid #B57A00}
+.green{background:#DDF1E6;color:#0F4A30;border:2px solid #1E7A4C}
+.grey{background:#EEECE6;color:var(--soft)}
+.ex{margin-top:26px}.ex h2{font:700 18px Rubik,Arial,sans-serif;margin:0 0 8px}
+.ex button{display:block;width:100%;text-align:left;font:400 16px/1.4 Inter,Arial,sans-serif;background:#fff;border:1px solid var(--line);color:var(--ink);min-height:44px;margin-bottom:8px;padding:10px 14px}
+.ex button:hover{border-color:var(--red)}
+footer{margin-top:26px;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛡️ АнтиФрод-ассистент</h1>
+  <p class="intro">ИИ-помощник, который проверяет SMS и сообщения из мессенджеров на мошенничество.</p>
+  <div class="how"><b>Как пользоваться:</b> скопируйте подозрительное сообщение, вставьте его в поле и нажмите «Проверить».</div>
+  <label for="msg">Текст сообщения</label>
+  <textarea id="msg" placeholder="Вставьте сюда подозрительное сообщение…"></textarea>
+  <div class="btns">
+    <button class="check" id="check" type="button">Проверить</button>
+    <button class="clear" id="clear" type="button">Очистить</button>
+  </div>
+  <div id="out" aria-live="polite"></div>
+  <div class="ex">
+    <h2>Примеры для проверки (нажмите, чтобы вставить)</h2>
+    <div id="examples"></div>
+  </div>
+  <footer>Модель: TF-IDF + логистическая регрессия (scikit-learn), обучена на 840 примерах. Проверка идёт прямо в вашем браузере: сообщения никуда не отправляются и не сохраняются. Результат — подсказка, а не гарантия.<br>Команда «Интеллектуальный вектор», группа АЖиОЗ 25-26.</footer>
+</div>
+<script src="antifraud.js"></script>
+<script>
+{
+  const B = '(?<![\\p{L}])', E = '(?![\\p{L}])';
+  const SIGNS = [
+    ['Искусственная срочность', 'срочн|немедленн|в течение \\d+ час|через \\d+ час|сегодня же|прямо сейчас'],
+    ['Просьба назвать код, пароль или CVV', 'код из sms|код из смс|продиктуй|назов|сообщите код|cvv|пароль|пин-?код'],
+    ['Подозрительная ссылка', 'https?://|www\\.|\\.(ru|top|site|online|click|info|net|com)(?![a-z])|bit\\.ly|ссылк'],
+    ['Угроза блокировки или штрафа', 'заблокир|блокир|отключ|арест|задолженн|удал[её]н|недействител'],
+    ['Просьба перевести деньги', 'перевед|переведи|скинь|скиньте|оплатите|оплати|предоплат|взнос|комисси|безопасный сч'],
+    ['Обещание выигрыша или лёгкого дохода', 'выиграл|выигрыш|приз|победител|гарантир|доход|заработ|выплат|кешб[эе]к'],
+    ['Представляются банком или госорганом', 'служб[аы] безопасности|сотрудник|следовател|полици|кнб|налогов|egov|цон|банк'],
+    ['Просьба о секретности', 'никому не говори|не говори|родителям не'],
+    ['Родственник или знакомый в беде', B+'мам|'+B+'пап'+E+'|'+B+'сын|сестр|'+B+'брат|авари|задержан'+E+'|с чужого номера|с нового номера'],
+    ['Просьба ввести данные карты', 'данные карты|номер карты|срок действия|фото карты|введите номер'],
+  ].map(([n, r]) => [n, new RegExp(r, 'u')]);
+  const SAFE = /никому не сообщайте|не сообщайте этот код|если вы не запрашивали/u;
+  const ADVICE = {
+    red: 'Не переходите по ссылкам, никому не называйте коды и пароли, не переводите деньги. Позвоните в банк или родственнику по номеру, который знаете сами, и заблокируйте отправителя.',
+    yellow: 'Будьте осторожны: не спешите и ничего не переводите. Проверьте информацию через официальное приложение банка или позвоните человеку напрямую.',
+    green: 'Явных признаков мошенничества нет. Но если вас всё же просят назвать код или перевести деньги — остановитесь и перепроверьте.'
+  };
+  const EXAMPLES = [
+    'Уважаемый клиент Kaspi! Ваша карта заблокирована. Срочно перейдите по ссылке kaspi-bonus.top или сообщите код из SMS.',
+    'Мам, у меня сломался телефон, пишу с чужого номера. Срочно скинь 50 000 на эту карту, никому не говори.',
+    'Ваша посылка задержана на складе Казпочты. Оплатите доставку 990 тг по ссылке kazpost-delivery.info',
+    'Код 4821 для входа в Halyk Homebank. Никому не сообщайте этот код.',
+    'Привет! Завтра пара переносится в 301 аудиторию, не опаздывай.'
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let model = null;
+  fetch('model.json').then(r => r.json()).then(m => { model = m; }).catch(() => {
+    $('out').innerHTML = "<div class='box grey'>Не удалось загрузить модель. Обновите страницу.</div>";
+  });
+  const analyze = () => {
+    const text = $('msg').value.trim();
+    if (text.length < 5) { $('out').innerHTML = "<div class='box grey'>Вставьте текст сообщения, чтобы проверить его.</div>"; return; }
+    if (!model) { $('out').innerHTML = "<div class='box grey'>Модель ещё загружается, нажмите через секунду.</div>"; return; }
+    const p = fraudProbability(model, text), low = text.toLowerCase();
+    let found = SIGNS.filter(([, r]) => r.test(low)).map(([n]) => n);
+    if (SAFE.test(low) && !found.includes('Подозрительная ссылка'))
+      found = found.filter(f => f !== 'Просьба назвать код, пароль или CVV' && f !== 'Представляются банком или госорганом');
+    const pct = Math.round(p * 100);
+    const [lvl, title] = p >= 0.7 ? ['red', `🔴 Высокий риск мошенничества — ${pct}%`]
+                       : p >= 0.35 ? ['yellow', `🟡 Подозрительное сообщение — ${pct}%`]
+                       : ['green', `🟢 Низкий риск — ${pct}%`];
+    const signs = found.length ? found.map(s => `<li>${esc(s)}</li>`).join('') : (lvl === 'green' ? '<li>Явных признаков не найдено</li>' : '<li>Конкретных признаков из списка нет, но по формулировкам текст похож на мошеннические сообщения</li>');
+    $('out').innerHTML = `<div class='box ${lvl}'><div class='title'>${title}</div>
+      <div class='sub'>${lvl === 'green' ? 'Что заметил ИИ:' : 'Обнаружены признаки:'}</div><ul>${signs}</ul>
+      <div class='sub'>Что делать:</div><p style="margin:4px 0 0">${ADVICE[lvl]}</p></div>`;
+  };
+  $('examples').innerHTML = EXAMPLES.map((e, i) => `<button type="button" data-i="${i}">${esc(e)}</button>`).join('');
+  $('examples').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('msg').value = EXAMPLES[b.dataset.i]; $('out').innerHTML = ''; $('msg').focus(); });
+  $('check').addEventListener('click', analyze);
+  $('clear').addEventListener('click', () => { $('msg').value = ''; $('out').innerHTML = ''; $('msg').focus(); });
+}
+</script>
+</body>
+</html>
